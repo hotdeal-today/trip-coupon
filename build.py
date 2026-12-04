@@ -1,0 +1,466 @@
+#!/usr/bin/env python3
+"""
+coupon.infotoday.kr 정적 사이트 생성기
+
+- 데이터: coupons_data.json  (링크·쿠폰·배너·사이드바·페이지 문구 전부)
+- 실행:   python3 build.py     → index.html + 5개 하위 페이지 + sitemap.xml 생성
+- 매달 갱신 순서
+  1) coupons_data.json 의 site.updated / site.pill / 페이지 title·desc 문구를 그 달로 수정
+  2) links 의 제휴 링크, coupons 의 코드·혜택·유효기간을 파트너센터 최신 값으로 교체
+  3) sidebar / body_banners 의 배너 이미지 파일을 images/ 에 넣고 경로·링크 교체
+  4) python3 build.py → git commit & push
+애드센스 등 외부 광고 스크립트는 넣지 않습니다. 배너는 전부 제휴 이미지입니다.
+"""
+
+import html
+import json
+import pathlib
+
+ROOT = pathlib.Path(__file__).resolve().parent
+DATA = json.loads((ROOT / "coupons_data.json").read_text(encoding="utf-8"))
+
+SITE = DATA["site"]
+LINKS = DATA["links"]
+BRANDS = DATA["brands"]
+GROUPS = DATA["groups"]
+SIDEBAR = DATA["sidebar"]
+BANNERS = DATA["body_banners"]
+TABS = DATA["tabs"]
+PAGES = DATA["pages"]
+COUPONS = DATA["coupons"]
+
+
+def e(value):
+    return html.escape(str(value), quote=True)
+
+
+def asset(url, prefix):
+    """사이트 루트 기준 경로를 현재 페이지 기준으로 바꾼다."""
+    if url.startswith("http"):
+        return url
+    return prefix + url
+
+
+def page_url(page):
+    return SITE["base_url"] + "/" + (page["path"] + "/" if page["path"] else "")
+
+
+def brand_label(coupon):
+    base = BRANDS[coupon["brand"]]["label"]
+    cat = coupon["cat"]
+    if coupon["brand"] == "yeogi":
+        return base if cat == "숙소" else base + " · 해외투어"
+    return base + " · " + cat
+
+
+CSS = """
+  :root {
+    --bg: #faf8f5; --card: #ffffff; --text: #1c1917; --muted: #6b6661;
+    --border: #e7e2da; --amber: #d97706; --amber-dark: #b45309;
+    --amber-soft: #fef3c7; --orange: #ea580c; --orange-soft: #ffedd5;
+    --teal: #0f766e; --teal-soft: #ccfbf1;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 12px 14px 40px;
+    font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.55;
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  .ftc-notice {
+    background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--amber);
+    border-radius: 10px; padding: 8px 12px; font-size: 12.5px; color: var(--muted); margin-bottom: 12px;
+  }
+  .hero { position: relative; overflow: hidden; border-radius: 20px; padding: 26px 22px; margin-bottom: 16px; color: #fff; background: #1c1917; }
+  .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.42; }
+  .hero-grad { position: absolute; inset: 0; background: linear-gradient(125deg, rgba(28,25,23,0.9) 0%, rgba(120,53,15,0.74) 55%, rgba(15,118,110,0.68) 100%); }
+  .hero-in { position: relative; z-index: 2; text-align: center; }
+  .urgency-pill { display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(90deg, #f59e0b, #ea580c); color: #fff; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; margin-bottom: 10px; }
+  .hero h1 { margin: 0 0 8px; font-size: clamp(24px, 3.6vw, 34px); line-height: 1.25; letter-spacing: -0.4px; }
+  .hero p { margin: 0 auto; font-size: 13.5px; color: rgba(255,255,255,0.92); max-width: 740px; }
+
+  .main-layout { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; }
+  @media (min-width: 960px) { .main-layout { grid-template-columns: 1fr 288px; } }
+
+  .tabs-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+  .tab-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tab-row + .tab-row { padding-top: 10px; border-top: 1px solid var(--border); }
+  .row-label { font-size: 11.5px; font-weight: 800; color: var(--muted); min-width: 52px; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tab { text-decoration: none; border: 1px solid var(--border); background: var(--bg); color: var(--text); padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .tab.active { background: var(--amber); color: #fff; border-color: var(--amber); }
+  .tab.c-tab.active { background: var(--teal); border-color: var(--teal); }
+
+  .group-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin: 18px 2px 10px; }
+  .group-head:first-of-type { margin-top: 0; }
+  .group-head h2 { margin: 0; font-size: 16.5px; font-weight: 800; letter-spacing: -0.2px; }
+  .group-head span { font-size: 12px; color: var(--muted); }
+  .group-head.ha h2 { color: var(--teal); }
+
+  .grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 680px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .group-grid[hidden] { display: none; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 15px; display: flex; flex-direction: column; gap: 9px; }
+  .card.ha { border-color: #99f6e4; background: linear-gradient(180deg, #f7fffd 0%, #ffffff 60%); }
+  .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .brand { font-size: 11.5px; font-weight: 700; color: var(--teal); background: var(--teal-soft); padding: 3px 9px; border-radius: 6px; }
+  .card.ha .brand { color: #fff; background: var(--teal); }
+  .badge-urg { font-size: 11px; font-weight: 800; color: var(--orange); background: var(--orange-soft); padding: 3px 8px; border-radius: 6px; }
+  .card.ha .badge-urg { color: #0f766e; background: #ccfbf1; }
+  .title { font-size: 15.5px; font-weight: 800; word-break: keep-all; }
+  .desc { font-size: 12.5px; color: var(--muted); }
+  .code-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 1.5px dashed var(--amber); border-radius: 12px; padding: 8px 11px; background: var(--amber-soft); }
+  .card.ha .code-row { border-color: var(--teal); background: #ecfdf5; }
+  .code-val { font-family: ui-monospace, monospace; font-size: 13.5px; font-weight: 800; word-break: break-all; }
+  .btn-copy { border: none; background: linear-gradient(90deg, #f59e0b, #ea580c); color: #fff; font-weight: 800; font-size: 12px; padding: 7px 11px; border-radius: 9px; cursor: pointer; white-space: nowrap; }
+  .card.ha .btn-copy { background: linear-gradient(90deg, #0d9488, #0f766e); }
+  .offer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 1.5px dashed var(--amber); border-radius: 12px; padding: 9px 12px; background: var(--amber-soft); }
+  .card.ha .offer-row { border-color: var(--teal); background: #ecfdf5; }
+  .offer-val { font-size: 14.5px; font-weight: 800; color: #b45309; }
+  .card.ha .offer-val { color: var(--teal); }
+  .offer-note { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+  .note { font-size: 11.5px; color: #0f766e; background: #f0fdfa; border-radius: 8px; padding: 6px 9px; }
+  .meta-foot { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); }
+  .btn-go { text-decoration: none; color: var(--amber-dark); font-weight: 800; font-size: 12.5px; }
+  .card.ha .btn-go { color: var(--teal); }
+
+  .seo-section { margin-top: 18px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
+  .seo-section h2 { margin: 0 0 10px; font-size: 16.5px; font-weight: 800; }
+  .step-list { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  @media (min-width: 680px) { .step-list { grid-template-columns: repeat(2, 1fr); } }
+  .step-item { border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; background: var(--bg); }
+  .step-item b { display: block; font-size: 13.5px; margin-bottom: 4px; color: var(--amber-dark); }
+  .step-item span { font-size: 12.5px; color: var(--muted); }
+  .card-pay-list { margin: 0; padding-left: 18px; font-size: 13px; }
+  .card-pay-list li { margin-bottom: 5px; }
+  .faq-item { border-top: 1px solid var(--border); padding: 10px 0; }
+  .faq-item:first-of-type { border-top: none; padding-top: 0; }
+  .faq-q { font-size: 13.5px; font-weight: 800; margin-bottom: 4px; }
+  .faq-a { font-size: 12.5px; color: var(--muted); }
+
+  /* ── 본문 제휴 배너 (공식 배너 이미지) ── */
+  .aff-banner { position: relative; display: block; margin-top: 16px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); background: #fff; transition: box-shadow .15s ease; }
+  .aff-banner:hover { box-shadow: 0 8px 22px -14px rgba(28,25,23,.45); }
+  .aff-banner img { display: block; width: 100%; height: auto; }
+  .aff-banner.narrow { max-width: 728px; margin-left: auto; margin-right: auto; }
+  .aff-tag { position: absolute; top: 8px; right: 8px; background: rgba(28,25,23,.66); color: #fff; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 5px; }
+
+  /* ── 사이드바 (3개 독립 박스) ── */
+  .side-col { display: grid; gap: 14px; }
+  .side-box { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; }
+  @media (min-width: 960px) { .side-box { padding: 13px; } }
+  .side-head { display: flex; align-items: center; justify-content: space-between; gap: 6px 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .side-head h2 { margin: 0; min-width: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.2px; }
+  @media (min-width: 960px) { .side-head { margin-bottom: 10px; } .side-head h2 { font-size: 14.5px; } .side-sub { display: none; } }
+  .side-sub { font-size: 12px; color: var(--orange); font-weight: 700; white-space: nowrap; }
+  .dest-list { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 960px) { .dest-list { gap: 8px; } }
+  .dest-card { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--bg); display: flex; flex-direction: column; }
+  .dest-img-wrap { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; }
+  @media (min-width: 960px) { .dest-img-wrap { aspect-ratio: auto; height: 105px; } }
+  .dest-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .dest-tag { position: absolute; top: 8px; left: 8px; background: rgba(28,25,23,0.82); color: #fde68a; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
+  .dest-body { padding: 11px 12px; display: flex; flex-direction: column; gap: 6px; }
+  @media (min-width: 960px) { .dest-body { padding: 9px 10px; gap: 4px; } }
+  .dest-title { font-size: 14.5px; font-weight: 800; }
+  @media (min-width: 960px) { .dest-title { font-size: 13.5px; } }
+  .dest-why { font-size: 12px; color: var(--muted); }
+  @media (min-width: 960px) { .dest-why { font-size: 11.5px; } }
+  .dest-btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; background: var(--card); border: 1px solid var(--amber); color: var(--amber-dark); font-weight: 800; font-size: 12.5px; padding: 7px 10px; border-radius: 9px; margin-top: 2px; }
+  @media (min-width: 960px) { .dest-btn { padding: 6px 8px; font-size: 12px; } }
+
+  /* 배너 박스: 눈에 띄는 컬러 강조 */
+  .promo-box { color: #fff; border: 1px solid rgba(255,255,255,.22); padding: 14px; display: flex; flex-direction: column; gap: 4px; }
+  .promo-box.rose { background: linear-gradient(155deg, #fb2c6a 0%, #d6116a 46%, #7a1663 100%); box-shadow: 0 14px 26px -18px rgba(214,17,106,.85); }
+  .promo-box.indigo { background: linear-gradient(155deg, #6d28d9 0%, #4338ca 48%, #0e7490 100%); box-shadow: 0 14px 26px -18px rgba(67,56,202,.85); }
+  .promo-kicker { align-self: flex-start; font-size: 10.5px; font-weight: 800; letter-spacing: .2px; background: rgba(255,255,255,.24); padding: 3px 9px; border-radius: 999px; }
+  .promo-title { font-size: 16px; font-weight: 900; letter-spacing: -0.3px; line-height: 1.3; margin-top: 2px; word-break: keep-all; }
+  @media (min-width: 960px) { .promo-title { font-size: 14.5px; } }
+  .promo-sub { font-size: 12px; color: rgba(255,255,255,.9); font-weight: 700; word-break: keep-all; }
+  .promo-img-link { display: block; margin-top: 8px; border-radius: 12px; overflow: hidden; background: #fff; }
+  .promo-img-link img { display: block; width: 100%; height: auto; }
+  .promo-cta { margin-top: 8px; display: block; text-align: center; text-decoration: none; background: #fff; color: #be123c; font-weight: 800; font-size: 12.5px; padding: 9px 10px; border-radius: 10px; }
+  .promo-box.indigo .promo-cta { color: #4338ca; }
+
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #1c1917; color: #fde68a; padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; display: none; z-index: 99; }
+"""
+
+JS = """
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.style.display = "block";
+  clearTimeout(window.__tt); window.__tt = setTimeout(() => t.style.display = "none", 2200);
+}
+document.getElementById("catTabs").addEventListener("click", e => {
+  const b = e.target.closest(".tab"); if (!b) return;
+  document.querySelectorAll("#catTabs .tab").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  const cat = b.dataset.cat;
+  document.querySelectorAll(".group-grid").forEach(grid => {
+    let shown = 0;
+    grid.querySelectorAll(".card").forEach(el => {
+      const on = (cat === "all" || el.dataset.cat === cat);
+      el.style.display = on ? "flex" : "none";
+      if (on) shown++;
+    });
+    grid.hidden = (shown === 0);
+    const head = grid.previousElementSibling;
+    if (head && head.classList.contains("group-head")) head.hidden = (shown === 0);
+  });
+});
+document.querySelectorAll(".btn-copy").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const code = btn.dataset.code, url = btn.dataset.url, brand = btn.dataset.brand;
+    if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
+    showToast(`${brand} [${code}] 복사 완료! 이동합니다`);
+    window.open(url, "_blank", "noopener");
+  });
+});
+"""
+
+
+def card_html(c, prefix):
+    brand = BRANDS[c["brand"]]["label"]
+    url = e(asset(LINKS[c["url_key"]], ""))
+    classes = "card ha" if c["group"] == "ha" else "card"
+    if c.get("code"):
+        code = e(c["code"])
+        body = (
+            '          <div class="code-row">\n'
+            f'            <span class="code-val">{code}</span>\n'
+            f'            <button class="btn-copy" type="button" data-code="{code}" data-url="{url}" data-brand="{e(brand)}">복사하고 이동</button>\n'
+            "          </div>\n"
+        )
+        link_label = "할인 받기"
+    else:
+        body = (
+            '          <div class="offer-row">\n'
+            f'            <span class="offer-val">{e(c["offer"])}</span>\n'
+            f'            <span class="offer-note">{e(c.get("offer_note", ""))}</span>\n'
+            "          </div>\n"
+        )
+        link_label = c["cta"]
+    note = f'          <div class="note">{e(c["note"])}</div>\n' if c.get("note") else ""
+    return (
+        f'        <article class="{classes}" data-cat="{e(c["cat"])}">\n'
+        '          <div class="card-top">\n'
+        f'            <span class="brand">{e(brand_label(c))}</span>\n'
+        f'            <span class="badge-urg">{e(c["badge"])}</span>\n'
+        "          </div>\n"
+        f'          <div class="title">{e(c["title"])}</div>\n'
+        f'          <div class="desc">{e(c["desc"])}</div>\n'
+        + body
+        + note
+        + '          <div class="meta-foot">\n'
+        f'            <span>유효기간 {e(c["exp"])}</span>\n'
+        f'            <a class="btn-go" href="{url}" target="_blank" rel="sponsored nofollow noopener">{e(link_label)} →</a>\n'
+        "          </div>\n"
+        "        </article>\n"
+    )
+
+
+def group_block(key, cards, prefix, heading=True):
+    if not cards:
+        return ""
+    head = ""
+    if heading:
+        info = GROUPS[key]
+        head = (
+            f'      <div class="group-head{" ha" if key == "ha" else ""}">\n'
+            f'        <h2>{e(info["title"])}</h2>\n'
+            f'        <span>{e(info["sub"])}</span>\n'
+            "      </div>\n"
+        )
+    cards_html = "".join(card_html(c, prefix) for c in cards)
+    return head + f'      <div class="group-grid grid">\n{cards_html}      </div>\n'
+
+
+def banner_html(banner, prefix, narrow=False):
+    cls = "aff-banner narrow" if narrow else "aff-banner"
+    return (
+        f'      <a class="{cls}" href="{e(banner["href"])}" target="_blank" rel="sponsored nofollow noopener">\n'
+        f'        <img src="{e(asset(banner["img"], prefix))}" alt="{e(banner["alt"])}" loading="lazy">\n'
+        f'        <span class="aff-tag">{e(banner["tag"])}</span>\n'
+        "      </a>\n"
+    )
+
+
+def promo_box(box, prefix):
+    theme = box["theme"]
+    return (
+        f'      <div class="side-box promo-box {theme}">\n'
+        f'        <span class="promo-kicker">{e(box["kicker"])}</span>\n'
+        f'        <div class="promo-title">{e(box["title"])}</div>\n'
+        f'        <div class="promo-sub">{e(box["sub"])}</div>\n'
+        f'        <a class="promo-img-link" href="{e(box["href"])}" target="_blank" rel="sponsored nofollow noopener">\n'
+        f'          <img src="{e(asset(box["img"], prefix))}" alt="{e(box["alt"])}">\n'
+        "        </a>\n"
+        f'        <a class="promo-cta" href="{e(box["href"])}" target="_blank" rel="sponsored nofollow noopener">{e(box["cta"])} →</a>\n'
+        "      </div>\n"
+    )
+
+
+def sidebar_html(prefix):
+    dests = "".join(
+        '        <div class="dest-card">\n'
+        '          <div class="dest-img-wrap">\n'
+        f'            <img src="{e(asset(d["img"], prefix))}" alt="{e(d["alt"])}" loading="lazy">\n'
+        f'            <span class="dest-tag">{e(d["tag"])}</span>\n'
+        "          </div>\n"
+        '          <div class="dest-body">\n'
+        f'            <div class="dest-title">{e(d["title"])}</div>\n'
+        f'            <div class="dest-why">{e(d["why"])}</div>\n'
+        f'            <a class="dest-btn" href="{e(d["href"])}" target="_blank" rel="sponsored nofollow noopener">{e(d["btn"])} →</a>\n'
+        "          </div>\n"
+        "        </div>\n"
+        for d in SIDEBAR["destinations"]
+    )
+    return (
+        '    <aside class="side-col">\n'
+        + promo_box(SIDEBAR["banner_top"], prefix)
+        + '      <div class="side-box">\n'
+        '        <div class="side-head">\n'
+        f'          <h2>{e(SIDEBAR["dest_head"])}</h2>\n'
+        f'          <span class="side-sub">{e(SIDEBAR["dest_sub"])}</span>\n'
+        "        </div>\n"
+        '        <div class="dest-list">\n'
+        + dests
+        + "        </div>\n"
+        "      </div>\n"
+        + promo_box(SIDEBAR["banner_bottom"], prefix)
+        + "    </aside>\n"
+    )
+
+
+def tabs_html(page, prefix):
+    sites = []
+    for tab in TABS["sites"]:
+        href = prefix + ("" if tab["key"] == "main" else tab["key"] + "/")
+        active = " active" if tab["key"] == page["key"] else ""
+        sites.append(f'<a class="tab{active}" href="{href}">{e(tab["label"])}</a>')
+    cats = ['<button class="tab c-tab active" data-cat="all">모두 보기</button>']
+    for cat in TABS["cats"]:
+        cats.append(f'<button class="tab c-tab" data-cat="{e(cat)}">{e(cat)}</button>')
+    return (
+        '      <div class="tabs-wrap">\n'
+        '        <div class="tab-row">\n'
+        '          <span class="row-label">사이트</span>\n'
+        '          <div class="tabs">' + "\n".join(sites) + "</div>\n"
+        "        </div>\n"
+        '        <div class="tab-row">\n'
+        '          <span class="row-label">혜택 분류</span>\n'
+        '          <div class="tabs" id="catTabs">\n            ' + "\n            ".join(cats) + "\n          </div>\n"
+        "        </div>\n"
+        "      </div>\n"
+    )
+
+
+def section_html(section):
+    h2 = f'        <h2>{e(section["h2"])}</h2>\n'
+    if section["type"] == "list":
+        items = "".join(f"<li>{e(i)}</li>\n" for i in section["items"])
+        body = f'        <ul class="card-pay-list">{items}</ul>\n'
+    elif section["type"] == "steps":
+        items = "".join(f'<div class="step-item"><b>{e(i["b"])}</b><span>{e(i["s"])}</span></div>\n' for i in section["items"])
+        body = f'        <div class="step-list">{items}</div>\n'
+    elif section["type"] == "faq":
+        items = "".join(f'<div class="faq-item"><div class="faq-q">{e(i["q"])}</div><div class="faq-a">{e(i["a"])}</div></div>\n' for i in section["items"])
+        body = items
+    else:
+        raise ValueError(section["type"])
+    return '      <section class="seo-section">\n' + h2 + body + "      </section>\n"
+
+
+def faq_jsonld(page):
+    faq = next((s for s in page["sections"] if s["type"] == "faq"), None)
+    if not faq:
+        return ""
+    data = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {"@type": "Question", "name": i["q"], "acceptedAnswer": {"@type": "Answer", "text": i["a"]}}
+            for i in faq["items"]
+        ],
+    }
+    return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False) + "</script>\n"
+
+
+def render(page):
+    prefix = "" if page["key"] == "main" else "../"
+    page_coupons = [c for c in COUPONS if c["brand"] in page["brands"] and (page["key"] != "main" or c.get("on_main"))]
+    official = [c for c in page_coupons if c["group"] == "official"]
+    ha = [c for c in page_coupons if c["group"] == "ha"]
+    url = page_url(page)
+    og_img = SITE["base_url"] + "/" + page["og_img"]
+    sections = page["sections"]
+    title = page["title"]
+    desc = page["desc"]
+
+    html_parts = [
+        "<!DOCTYPE html>\n<html lang=\"ko\">\n<head>\n",
+        '<meta charset="utf-8">\n',
+        '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n',
+        f"<title>{e(title)}</title>\n",
+        f'<meta name="description" content="{e(desc)}">\n',
+        f'<link rel="canonical" href="{e(url)}">\n',
+        '<meta property="og:type" content="website">\n',
+        f'<meta property="og:title" content="{e(title)}">\n',
+        f'<meta property="og:description" content="{e(desc)}">\n',
+        f'<meta property="og:url" content="{e(url)}">\n',
+        f'<meta property="og:image" content="{e(og_img)}">\n',
+        faq_jsonld(page),
+        f"<style>{CSS}</style>\n",
+        "</head>\n<body>\n<div class=\"wrap\">\n",
+        f'  <div class="ftc-notice">{e(SITE["notice"])}</div>\n',
+        '  <div class="hero">\n',
+        f'    <img class="hero-bg" src="{e(asset(SITE["hero_img"], prefix))}" alt="{e(SITE["hero_alt"])}">\n',
+        '    <div class="hero-grad"></div>\n',
+        '    <div class="hero-in">\n',
+        f'      <div class="urgency-pill">{e(SITE["pill"])}</div>\n',
+        f'      <h1>{e(page["h1"])}</h1>\n',
+        f'      <p>{e(page["sub"])}</p>\n',
+        "    </div>\n  </div>\n",
+        '  <div class="main-layout">\n    <main>\n',
+        tabs_html(page, prefix),
+        group_block("official", official, prefix),
+        group_block("ha", ha, prefix),
+        section_html(sections[0]),
+        banner_html(BANNERS["mid"], prefix),
+        "".join(section_html(s) for s in sections[1:]),
+        banner_html(BANNERS["bottom"], prefix, narrow=True),
+        "    </main>\n",
+        sidebar_html(prefix),
+        "  </div>\n</div>\n",
+        '<div class="toast" id="toast"></div>\n',
+        f"<script>{JS}</script>\n",
+        "</body>\n</html>\n",
+    ]
+    return "".join(html_parts)
+
+
+def build_sitemap():
+    rows = []
+    for page in PAGES:
+        rows.append(f'  <url><loc>{e(page_url(page))}</loc><lastmod>{SITE["updated"]}</lastmod></url>')
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "\n".join(rows)
+        + "\n</urlset>\n"
+    )
+
+
+def main():
+    for page in PAGES:
+        target = ROOT / page["path"] / "index.html" if page["path"] else ROOT / "index.html"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(render(page), encoding="utf-8")
+        print("wrote", target.relative_to(ROOT))
+    (ROOT / "sitemap.xml").write_text(build_sitemap(), encoding="utf-8")
+    print("wrote sitemap.xml")
+
+
+if __name__ == "__main__":
+    main()

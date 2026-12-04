@@ -15,6 +15,7 @@ coupon.infotoday.kr 정적 사이트 생성기
 import html
 import json
 import pathlib
+import re
 
 ROOT = pathlib.Path(__file__).resolve().parent
 DATA = json.loads((ROOT / "coupons_data.json").read_text(encoding="utf-8"))
@@ -32,6 +33,14 @@ COUPONS = DATA["coupons"]
 
 def e(value):
     return html.escape(str(value), quote=True)
+
+
+NUM_RE = re.compile(r"(\d+(?:\.\d+)?%)")
+
+
+def num_em(value):
+    """텍스트 안의 퍼센트 숫자만 굵게 강조한다."""
+    return NUM_RE.sub(r"<b>\1</b>", e(value))
 
 
 def asset(url, prefix):
@@ -188,6 +197,45 @@ CSS = """
   .promo-cta { margin-top: 8px; display: block; text-align: center; text-decoration: none; background: #fff; color: #be123c; font-weight: 800; font-size: 12.5px; padding: 9px 10px; border-radius: 10px; }
   .promo-box.indigo .promo-cta { color: #4338ca; }
 
+  /* ── 아고다 숙소 특가 카드 (사이드바 배너 박스 2) ── */
+  .promo-box.agoda {
+    background:
+      radial-gradient(130% 100% at 100% 0%, rgba(253,224,71,.26) 0%, rgba(253,224,71,0) 58%),
+      linear-gradient(158deg, #3b0764 0%, #6d28d9 46%, #a21caf 100%);
+    box-shadow: 0 16px 30px -20px rgba(109,40,217,.92);
+  }
+  .promo-box.agoda .promo-kicker { background: rgba(255,255,255,.26); letter-spacing: .3px; }
+  .promo-box.agoda .promo-title { margin-top: 5px; font-size: 17px; font-weight: 900; line-height: 1.42; }
+  @media (min-width: 960px) { .promo-box.agoda .promo-title { font-size: 15.5px; } }
+  .promo-box.agoda .promo-title b { color: #fde047; font-size: 1.32em; font-weight: 900; letter-spacing: -0.4px; }
+  .promo-box.agoda .promo-highlight { margin-top: 9px; background: linear-gradient(90deg, #fde047, #fbbf24); color: #3b0764; font-weight: 900; font-size: 13px; padding: 8px 10px; border-radius: 10px; text-align: center; }
+  @media (min-width: 960px) { .promo-box.agoda .promo-highlight { font-size: 12px; padding: 7px 9px; } }
+  .promo-box.agoda .promo-cta { margin-top: 9px; color: #6d28d9; }
+  .promo-box.agoda .promo-fine { margin-top: 6px; text-align: center; font-size: 10px; font-weight: 600; color: rgba(255,255,255,.7); }
+
+  /* ── 본문 하단 마이리얼트립 투어 배너 ── */
+  .tour-banner {
+    position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; margin-top: 16px; padding: 22px 26px; border-radius: 18px; text-decoration: none; color: #fff;
+    background: linear-gradient(112deg, #ff6a3d 0%, #f43f5e 52%, #be123c 100%);
+    box-shadow: 0 18px 34px -24px rgba(190,18,60,.9);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .tour-banner:hover { transform: translateY(-1px); box-shadow: 0 20px 38px -22px rgba(190,18,60,.95); }
+  .tour-banner::after { content: ""; position: absolute; right: -50px; top: -70px; width: 240px; height: 240px; border-radius: 50%; background: rgba(255,255,255,.13); pointer-events: none; }
+  .tb-body { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .tb-kicker { align-self: flex-start; margin-bottom: 3px; font-size: 11px; font-weight: 800; letter-spacing: .2px; background: rgba(255,255,255,.22); padding: 3px 9px; border-radius: 999px; }
+  .tb-title { font-size: clamp(20px, 2.4vw, 26px); font-weight: 900; letter-spacing: -0.4px; line-height: 1.25; }
+  .tb-sub { font-size: 14px; font-weight: 800; color: rgba(255,255,255,.96); word-break: keep-all; }
+  .tb-sub b { color: #ffe066; font-size: 1.15em; }
+  .tb-desc { font-size: 12px; font-weight: 600; color: rgba(255,255,255,.82); word-break: keep-all; }
+  .tb-action { position: relative; z-index: 1; flex: 0 0 auto; }
+  .tb-cta { display: inline-block; background: #fff; color: #be123c; font-weight: 900; font-size: 14px; padding: 12px 20px; border-radius: 12px; white-space: nowrap; }
+  @media (max-width: 640px) {
+    .tour-banner { flex-direction: column; align-items: stretch; gap: 12px; padding: 18px; }
+    .tb-cta { display: block; text-align: center; }
+  }
+
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #1c1917; color: #fde68a; padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; display: none; z-index: 99; }
 """
 
@@ -281,6 +329,50 @@ def group_block(key, cards, prefix, heading=True):
     return head + f'      <div class="group-grid grid">\n{cards_html}      </div>\n'
 
 
+def agoda_card(box):
+    """사이드바 배너 박스 2 — 아고다 숙소 특가 카드 (파트너센터 정적 배너가 없어 직접 제작)."""
+    title = "<br>".join(num_em(t) for t in box["title_lines"])
+    fine = f'        <div class="promo-fine">{e(box["fine"])}</div>\n' if box.get("fine") else ""
+    return (
+        '      <div class="side-box promo-box agoda">\n'
+        f'        <span class="promo-kicker">{e(box["kicker"])}</span>\n'
+        f'        <div class="promo-title">{title}</div>\n'
+        f'        <div class="promo-highlight">{e(box["highlight"])}</div>\n'
+        f'        <a class="promo-cta" href="{e(box["href"])}" target="_blank" rel="sponsored nofollow noopener">{e(box["cta"])} →</a>\n'
+        + fine
+        + "      </div>\n"
+    )
+
+
+def tour_card(b):
+    """본문 하단 — 마이리얼트립 투어·액티비티 특가 카드."""
+    return (
+        f'      <a class="tour-banner" href="{e(b["href"])}" target="_blank" rel="sponsored nofollow noopener">\n'
+        '        <div class="tb-body">\n'
+        f'          <span class="tb-kicker">{e(b["kicker"])}</span>\n'
+        f'          <div class="tb-title">{e(b["title"])}</div>\n'
+        f'          <div class="tb-sub">{num_em(b["sub"])}</div>\n'
+        f'          <div class="tb-desc">{e(b["desc"])}</div>\n'
+        "        </div>\n"
+        '        <div class="tb-action">\n'
+        f'          <span class="tb-cta">{e(b["cta"])} →</span>\n'
+        "        </div>\n"
+        "      </a>\n"
+    )
+
+
+def body_banner_html(banner, prefix, narrow=False):
+    if banner.get("type") == "tour_card":
+        return tour_card(banner)
+    return banner_html(banner, prefix, narrow)
+
+
+def sidebar_bottom_html(box, prefix):
+    if box.get("type") == "agoda_card":
+        return agoda_card(box)
+    return promo_box(box, prefix)
+
+
 def banner_html(banner, prefix, narrow=False):
     cls = "aff-banner narrow" if narrow else "aff-banner"
     return (
@@ -334,7 +426,7 @@ def sidebar_html(prefix):
         + dests
         + "        </div>\n"
         "      </div>\n"
-        + promo_box(SIDEBAR["banner_bottom"], prefix)
+        + sidebar_bottom_html(SIDEBAR["banner_bottom"], prefix)
         + "    </aside>\n"
     )
 
@@ -436,7 +528,7 @@ def render(page):
         section_html(sections[0]),
         banner_html(BANNERS["mid"], prefix),
         "".join(section_html(s) for s in sections[1:]),
-        banner_html(BANNERS["bottom"], prefix, narrow=True),
+        body_banner_html(BANNERS["bottom"], prefix, narrow=True),
         "    </main>\n",
         sidebar_html(prefix),
         "  </div>\n</div>\n",

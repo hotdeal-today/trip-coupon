@@ -51,6 +51,9 @@
   @media (min-width: 960px) {
     .main-layout { grid-template-columns: 1fr 270px; }
     .side-box { padding: 13px; }
+    .side-head { margin-bottom: 10px; gap: 4px 8px; }
+    .side-head h2 { font-size: 14.5px; }
+    .side-sub { font-size: 11px; }
     .dest-list { gap: 8px; }
     .dest-img-wrap { aspect-ratio: auto; height: 105px; }
     .dest-body { padding: 9px 10px; gap: 4px; }
@@ -110,9 +113,9 @@
   .faq-q { font-size: 13.5px; font-weight: 800; margin-bottom: 4px; }
   .faq-a { font-size: 12.5px; color: var(--muted); }
   .side-box { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; }
-  .side-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-  .side-head h2 { margin: 0; font-size: 16px; font-weight: 800; }
-  .side-sub { font-size: 12px; color: var(--orange); font-weight: 700; }
+  .side-head { display: flex; align-items: center; justify-content: space-between; gap: 6px 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .side-head h2 { margin: 0; min-width: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.2px; }
+  .side-sub { font-size: 12px; color: var(--orange); font-weight: 700; white-space: nowrap; }
   .dest-list { display: grid; grid-template-columns: 1fr; gap: 10px; }
   .dest-card { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--bg); display: flex; flex-direction: column; }
   .dest-img-wrap { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; }
@@ -342,8 +345,8 @@
         </div></div>
       <div class="side-promo">
         <span class="side-promo-kicker">🎁 여기어때 12월 쿠폰팩</span>
-        <div class="side-promo-title">해외 · 국내 쿠폰팩 + 더블쿠폰 핫세일</div>
-        <div class="side-promo-sub">12.10 마감 · 오픈런 특가까지</div>
+        <div class="side-promo-title">더블쿠폰 핫세일 · 오픈런 특가</div>
+        <div class="side-promo-sub">12.10 마감 · 국내·해외 쿠폰팩</div>
         <a class="side-promo-btn" href="https://yeogi.onelink.me/SECZ/0zsrrehe" target="_blank" rel="sponsored nofollow noopener">더블쿠폰 받기 →</a>
         <a class="side-promo-link" href="https://yeogi.onelink.me/SECZ/trn6a71r" target="_blank" rel="sponsored nofollow noopener">오픈런 특가 보기 →</a>
       </div>

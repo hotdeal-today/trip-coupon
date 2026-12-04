@@ -7,7 +7,10 @@ coupon.infotoday.kr 정적 사이트 생성기
 - 매달 갱신 순서
   1) coupons_data.json 의 site.updated / site.pill / 페이지 title·desc 문구를 그 달로 수정
   2) links 의 제휴 링크, coupons 의 코드·혜택·유효기간을 파트너센터 최신 값으로 교체
-  3) sidebar / body_banners 의 배너 이미지 파일을 images/ 에 넣고 경로·링크 교체
+  3) 배너 교체
+     - 이미지형 배너: sidebar / body_banners 의 이미지 파일을 images/ 에 넣고 경로·링크 교체
+     - 카드형 배너: type="agoda_card"(사이드바 배너 박스 2) · type="tour_card"(본문 하단)
+       는 이미지 없이 문구·링크만 JSON 에서 바꾼다 (아고다·마이리얼트립은 정적 배너가 없어 직접 제작)
   4) python3 build.py → git commit & push
 애드센스 등 외부 광고 스크립트는 넣지 않습니다. 배너는 전부 제휴 이미지입니다.
 """

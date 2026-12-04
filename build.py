@@ -173,6 +173,11 @@ CSS = """
   /* 배너 박스: 눈에 띄는 컬러 강조 */
   .promo-box { color: #fff; border: 1px solid rgba(255,255,255,.22); padding: 14px; display: flex; flex-direction: column; gap: 4px; }
   .promo-box.rose { background: linear-gradient(155deg, #fb2c6a 0%, #d6116a 46%, #7a1663 100%); box-shadow: 0 14px 26px -18px rgba(214,17,106,.85); }
+  .mobile-promo { display: none; margin-bottom: 14px; }
+  @media (max-width: 959px) {
+    .mobile-promo { display: flex; }
+    .side-col .promo-top { display: none; }
+  }
   .promo-box.indigo { background: linear-gradient(155deg, #6d28d9 0%, #4338ca 48%, #0e7490 100%); box-shadow: 0 14px 26px -18px rgba(67,56,202,.85); }
   .promo-kicker { align-self: flex-start; font-size: 10.5px; font-weight: 800; letter-spacing: .2px; background: rgba(255,255,255,.24); padding: 3px 9px; border-radius: 999px; }
   .promo-title { font-size: 16px; font-weight: 900; letter-spacing: -0.3px; line-height: 1.3; margin-top: 2px; word-break: keep-all; }
@@ -286,10 +291,11 @@ def banner_html(banner, prefix, narrow=False):
     )
 
 
-def promo_box(box, prefix):
+def promo_box(box, prefix, extra_class=""):
     theme = box["theme"]
+    classes = "side-box promo-box " + theme + (" " + extra_class if extra_class else "")
     return (
-        f'      <div class="side-box promo-box {theme}">\n'
+        f'      <div class="{classes}">\n'
         f'        <span class="promo-kicker">{e(box["kicker"])}</span>\n'
         f'        <div class="promo-title">{e(box["title"])}</div>\n'
         f'        <div class="promo-sub">{e(box["sub"])}</div>\n'
@@ -318,7 +324,7 @@ def sidebar_html(prefix):
     )
     return (
         '    <aside class="side-col">\n'
-        + promo_box(SIDEBAR["banner_top"], prefix)
+        + promo_box(SIDEBAR["banner_top"], prefix, "promo-top")
         + '      <div class="side-box">\n'
         '        <div class="side-head">\n'
         f'          <h2>{e(SIDEBAR["dest_head"])}</h2>\n'
@@ -424,6 +430,7 @@ def render(page):
         "    </div>\n  </div>\n",
         '  <div class="main-layout">\n    <main>\n',
         tabs_html(page, prefix),
+        promo_box(SIDEBAR["banner_top"], prefix, "mobile-promo"),
         group_block("official", official, prefix),
         group_block("ha", ha, prefix),
         section_html(sections[0]),

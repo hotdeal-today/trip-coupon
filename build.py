@@ -33,6 +33,10 @@ TABS = DATA["tabs"]
 PAGES = DATA["pages"]
 COUPONS = DATA["coupons"]
 
+# 네이버 서치어드바이저 사이트 소유확인 메타태그
+NAVER_VERIFICATION = "027f7126a3fb538b5a530f1f5b7587848a8ad4ea"
+NAVER_VERIFICATION_TAG = f'<meta name="naver-site-verification" content="{NAVER_VERIFICATION}" />\n'
+
 # Google Analytics 4 (gtag.js). 애드센스 코드는 이 사이트에 넣지 않습니다.
 GA4_ID = "G-Q2N5Y42RRN"
 GA4_SNIPPET = (
@@ -516,6 +520,7 @@ def render(page):
         "<!DOCTYPE html>\n<html lang=\"ko\">\n<head>\n",
         '<meta charset="utf-8">\n',
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n',
+        NAVER_VERIFICATION_TAG,
         GA4_SNIPPET,
         f"<title>{e(title)}</title>\n",
         f'<meta name="description" content="{e(desc)}">\n',

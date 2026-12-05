@@ -33,6 +33,19 @@ TABS = DATA["tabs"]
 PAGES = DATA["pages"]
 COUPONS = DATA["coupons"]
 
+# Google Analytics 4 (gtag.js). 애드센스 코드는 이 사이트에 넣지 않습니다.
+GA4_ID = "G-Q2N5Y42RRN"
+GA4_SNIPPET = (
+    "<!-- Google tag (gtag.js) -->\n"
+    f'<script async src="https://www.googletagmanager.com/gtag/js?id={GA4_ID}"></script>\n'
+    "<script>\n"
+    "  window.dataLayer = window.dataLayer || [];\n"
+    "  function gtag(){dataLayer.push(arguments);}\n"
+    "  gtag('js', new Date());\n"
+    f"  gtag('config', '{GA4_ID}');\n"
+    "</script>\n"
+)
+
 
 def e(value):
     return html.escape(str(value), quote=True)
@@ -503,6 +516,7 @@ def render(page):
         "<!DOCTYPE html>\n<html lang=\"ko\">\n<head>\n",
         '<meta charset="utf-8">\n',
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n',
+        GA4_SNIPPET,
         f"<title>{e(title)}</title>\n",
         f'<meta name="description" content="{e(desc)}">\n',
         f'<link rel="canonical" href="{e(url)}">\n',

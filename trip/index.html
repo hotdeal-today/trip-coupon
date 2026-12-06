@@ -532,9 +532,9 @@ document.querySelectorAll(".btn-copy").forEach(btn => {
 });
 
 // 마감 D-Day 배지를 접속 시점(한국 시간) 기준으로 다시 계산한다.
+// 브라우저 시간대와 무관하게 UTC+9 기준 날짜를 구한다(로컬 오프셋을 더하지 않는다).
 function kstTodayMs() {
-  const now = new Date();
-  const kst = new Date(now.getTime() + now.getTimezoneOffset() * 60000 + 9 * 3600000);
+  const kst = new Date(Date.now() + 9 * 3600000);
   return Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), kst.getUTCDate());
 }
 function ddayLabel(iso) {

@@ -294,7 +294,7 @@
           <div class="title">12월 마리특 (12.1~12.7)</div>
           <div class="desc">숙소·투어·티켓 최대 80% + 20만원 이상 결제 시 5% 추가(최대 3만원). 마이심·패키지 커미션 상향 행사입니다.</div>
           <div class="offer-row">
-            <span class="offer-val dday" data-exp="2026-12-07">D-1</span>
+            <span class="offer-val dday" data-exp="2026-12-07">오늘 마감</span>
             <span class="offer-note">12.7 마감</span>
           </div>
           <div class="note">세시간전 제휴링크로 접속해야 행사 혜택이 적용됩니다.</div>
@@ -447,9 +447,9 @@ document.querySelectorAll(".btn-copy").forEach(btn => {
 });
 
 // 마감 D-Day 배지를 접속 시점(한국 시간) 기준으로 다시 계산한다.
+// 브라우저 시간대와 무관하게 UTC+9 기준 날짜를 구한다(로컬 오프셋을 더하지 않는다).
 function kstTodayMs() {
-  const now = new Date();
-  const kst = new Date(now.getTime() + now.getTimezoneOffset() * 60000 + 9 * 3600000);
+  const kst = new Date(Date.now() + 9 * 3600000);
   return Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), kst.getUTCDate());
 }
 function ddayLabel(iso) {

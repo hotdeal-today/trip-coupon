@@ -19,6 +19,7 @@ import html
 import json
 import pathlib
 import re
+from datetime import date, datetime, timedelta, timezone
 
 ROOT = pathlib.Path(__file__).resolve().parent
 DATA = json.loads((ROOT / "coupons_data.json").read_text(encoding="utf-8"))
@@ -61,6 +62,35 @@ NUM_RE = re.compile(r"(\d+(?:\.\d+)?%)")
 def num_em(value):
     """텍스트 안의 퍼센트 숫자만 굵게 강조한다."""
     return NUM_RE.sub(r"<b>\1</b>", e(value))
+
+
+# ── 마감일·D-Day ────────────────────────────────────────────────
+# 쿠폰 카드의 D-Day 배지는 고정 문자열이 아니라 방문 시점(KST)에 계산한다.
+# build.py 는 렌더링 시점 값을 넣어 두고(자바스크립트가 없어도 정확), 열람 시 JS 가 다시 계산한다.
+KST = timezone(timedelta(hours=9))
+DATE_RE = re.compile(r"(\d{4})[.\-/](\d{1,2})[.\-/](\d{1,2})")
+DDAY_RE = re.compile(r"^D\s*-?\s*\d+$|^D\s*-?\s*DAY$", re.IGNORECASE)
+
+
+def exp_to_iso(exp):
+    """'~2026.12.07' → '2026-12-07'. 날짜가 없으면 None."""
+    m = DATE_RE.search(str(exp or ""))
+    if not m:
+        return None
+    try:
+        return date(int(m.group(1)), int(m.group(2)), int(m.group(3))).isoformat()
+    except ValueError:
+        return None
+
+
+def dday_label(iso):
+    """빌드 시점(KST) 기준 배지 문구. '오늘 마감' / 'D-1' / 지난 날짜는 '기간 확인'."""
+    days = (date.fromisoformat(iso) - datetime.now(KST).date()).days
+    if days > 0:
+        return f"D-{days}"
+    if days == 0:
+        return "오늘 마감"
+    return "기간 확인"
 
 
 def asset(url, prefix):
@@ -149,6 +179,7 @@ CSS = """
   .offer-val { font-size: 14.5px; font-weight: 800; color: #b45309; }
   .card.ha .offer-val { color: var(--teal); }
   .offer-note { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+  .offer-val.exp-passed, .card.ha .offer-val.exp-passed { color: #78716c; }
   .note { font-size: 11.5px; color: #0f766e; background: #f0fdfa; border-radius: 8px; padding: 6px 9px; }
   .meta-foot { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); }
   .btn-go { text-decoration: none; color: var(--amber-dark); font-weight: 800; font-size: 12.5px; }
@@ -290,6 +321,28 @@ document.querySelectorAll(".btn-copy").forEach(btn => {
     window.open(url, "_blank", "noopener");
   });
 });
+
+// 마감 D-Day 배지를 접속 시점(한국 시간) 기준으로 다시 계산한다.
+function kstTodayMs() {
+  const now = new Date();
+  const kst = new Date(now.getTime() + now.getTimezoneOffset() * 60000 + 9 * 3600000);
+  return Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), kst.getUTCDate());
+}
+function ddayLabel(iso) {
+  const m = /^([0-9]{4})-([0-9]{2})-([0-9]{2})$/.exec(iso || "");
+  if (!m) return null;
+  const expMs = Date.UTC(+m[1], +m[2] - 1, +m[3]);
+  const days = Math.round((expMs - kstTodayMs()) / 86400000);
+  if (days > 0) return `D-${days}`;
+  if (days === 0) return "오늘 마감";
+  return "기간 확인";
+}
+document.querySelectorAll("[data-exp]").forEach(el => {
+  const label = ddayLabel(el.dataset.exp);
+  if (!label) return;
+  el.textContent = label;
+  el.classList.toggle("exp-passed", label === "기간 확인");
+});
 """
 
 
@@ -307,10 +360,20 @@ def card_html(c, prefix):
         )
         link_label = "할인 받기"
     else:
+        end_iso = exp_to_iso(c.get("end_date")) or (
+            exp_to_iso(c.get("exp")) if DDAY_RE.match(str(c.get("offer", "")).strip()) else None
+        )
+        if end_iso:
+            badge = (
+                f'            <span class="offer-val dday" data-exp="{end_iso}">'
+                f'{e(dday_label(end_iso))}</span>\n'
+            )
+        else:
+            badge = f'            <span class="offer-val">{e(c.get("offer", ""))}</span>\n'
         body = (
             '          <div class="offer-row">\n'
-            f'            <span class="offer-val">{e(c["offer"])}</span>\n'
-            f'            <span class="offer-note">{e(c.get("offer_note", ""))}</span>\n'
+            + badge
+            + f'            <span class="offer-note">{e(c.get("offer_note", ""))}</span>\n'
             "          </div>\n"
         )
         link_label = c["cta"]

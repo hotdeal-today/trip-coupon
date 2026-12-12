@@ -197,6 +197,23 @@
   }
 
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #1c1917; color: #fde68a; padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; display: none; z-index: 99; }
+
+  .site-foot { max-width: 1180px; margin: 26px auto 0; padding: 20px 20px 44px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12.5px; line-height: 1.8; }
+  .site-foot .ft-links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-bottom: 8px; font-weight: 800; }
+  .site-foot a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+  .site-foot .ft-note { word-break: keep-all; }
+
+  .doc { max-width: 780px; margin: 0 auto; padding: 26px 20px 70px; }
+  .doc-top { max-width: 780px; margin: 0 auto; padding: 18px 20px 0; font-size: 13px; font-weight: 800; }
+  .doc-top a { color: var(--amber-dark); text-decoration: none; }
+  .doc h1 { font-size: 26px; font-weight: 900; letter-spacing: -0.5px; margin: 0 0 10px; }
+  .doc .lead { color: var(--muted); font-size: 14px; line-height: 1.8; margin: 0 0 8px; word-break: keep-all; }
+  .doc .date { color: var(--muted); font-size: 12.5px; font-weight: 700; margin: 0 0 22px; }
+  .doc h2 { font-size: 17px; font-weight: 900; margin: 28px 0 8px; padding-left: 10px; border-left: 4px solid var(--amber); }
+  .doc p, .doc li { font-size: 14px; line-height: 1.85; word-break: keep-all; }
+  .doc p { margin: 0 0 10px; }
+  .doc ul { margin: 0 0 12px; padding-left: 20px; }
+  .doc a { color: var(--teal); }
 </style>
 </head>
 <body>
@@ -736,6 +753,15 @@
     </aside>
   </div>
 </div>
+<footer class="site-foot">
+  <div class="ft-links">
+    <a href="../privacy.html">개인정보처리방침</a>
+    <a href="../terms.html">이용약관</a>
+    <a href="https://news.infotoday.kr/">인포투데이 뉴스</a>
+    <a href="https://benefit.infotoday.kr/">5060 지원금</a>
+  </div>
+  <div class="ft-note">© 2026 인포투데이 여행 할인쿠폰. 쿠폰·할인 조건은 각 제휴사 사정에 따라 예고 없이 바뀔 수 있으며, 예약 전 제휴사 공식 페이지에서 다시 확인하셔야 합니다.</div>
+</footer>
 <div class="toast" id="toast"></div>
 <script>
 function showToast(msg) {

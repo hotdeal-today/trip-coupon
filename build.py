@@ -473,6 +473,7 @@ def policy_page(kind):
         f'<meta name="description" content="{e(doc["desc"])}">\n',
         '<meta name="robots" content="index,follow">\n',
         f'<link rel="canonical" href="{e(url)}">\n',
+        f'<link rel="alternate" type="application/rss+xml" title="인포투데이 여행 할인쿠폰" href="{e(SITE["base_url"])}/rss.xml">\n',
         '<meta property="og:type" content="website">\n',
         f'<meta property="og:title" content="{e(doc["title"])}">\n',
         f'<meta property="og:description" content="{e(doc["desc"])}">\n',
@@ -737,6 +738,7 @@ def render(page):
         f"<title>{e(title)}</title>\n",
         f'<meta name="description" content="{e(desc)}">\n',
         f'<link rel="canonical" href="{e(url)}">\n',
+        f'<link rel="alternate" type="application/rss+xml" title="인포투데이 여행 할인쿠폰" href="{e(SITE["base_url"])}/rss.xml">\n',
         '<meta property="og:type" content="website">\n',
         f'<meta property="og:title" content="{e(title)}">\n',
         f'<meta property="og:description" content="{e(desc)}">\n',
@@ -774,6 +776,58 @@ def render(page):
     return "".join(html_parts)
 
 
+def rss_date(offset=0):
+    """site.updated 를 RFC822 로. 항목 순서대로 1분씩 벌려 최신순을 유지한다."""
+    try:
+        day = datetime.strptime(SITE["updated"], "%Y-%m-%d")
+    except (KeyError, ValueError):
+        day = datetime.now(timezone(timedelta(hours=9))).replace(tzinfo=None)
+    dt = day.replace(hour=8, minute=0, tzinfo=timezone(timedelta(hours=9))) - timedelta(minutes=offset)
+    return dt.strftime("%a, %d %b %Y %H:%M:%S +0900")
+
+
+def build_rss(limit=50):
+    """네이버 서치어드바이저·RSS 리더용 RSS 2.0 (여행 할인쿠폰 최신 50건)."""
+    items = []
+    for idx, c in enumerate(COUPONS[:limit]):
+        brand = BRANDS.get(c.get("brand"), {"label": c.get("brand", "")})
+        page = next((pg for pg in PAGES if pg["key"] == c.get("brand")), PAGES[0])
+        url = page_url(page)
+        title = f"{brand['label']} {c.get('title', '')}".strip()
+        bits = [c.get("desc", "")]
+        if c.get("offer"):
+            bits.append(f"혜택 {c['offer']}" + (f" ({c['offer_note']})" if c.get("offer_note") else ""))
+        if c.get("exp"):
+            bits.append(f"기간 {c['exp']}")
+        desc = " · ".join(b for b in bits if b)
+        items.append(
+            "<item>"
+            f"<title>{e(title)}</title>"
+            f"<link>{e(url)}</link>"
+            f'<guid isPermaLink="false">{e(url)}#{e(str(idx + 1))}</guid>'
+            f"<pubDate>{rss_date(idx)}</pubDate>"
+            f"<category>{e(c.get('cat') or brand['label'])}</category>"
+            f"<description>{e(desc)}</description>"
+            "</item>"
+        )
+    base = SITE["base_url"]
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n'
+        "<channel>"
+        "<title>인포투데이 여행 할인쿠폰</title>"
+        f"<link>{e(base)}/</link>"
+        f'<atom:link href="{e(base)}/rss.xml" rel="self" type="application/rss+xml"/>'
+        "<description>아고다·트립닷컴·클룩·마이리얼트립·여기어때까지, 지금 실제로 적용되는 여행 할인코드와 쿠폰을 "
+        "모아 정리한 인포투데이 여행 할인쿠폰의 최신 혜택입니다.</description>"
+        "<language>ko-KR</language>"
+        f"<lastBuildDate>{rss_date(0)}</lastBuildDate>"
+        "<copyright>인포투데이 여행 할인쿠폰</copyright>"
+        + "".join(items)
+        + "</channel></rss>\n"
+    )
+
+
 def build_sitemap():
     rows = []
     for page in PAGES:
@@ -798,6 +852,8 @@ def main():
         print("wrote", target.relative_to(ROOT))
     (ROOT / "sitemap.xml").write_text(build_sitemap(), encoding="utf-8")
     print("wrote sitemap.xml")
+    (ROOT / "rss.xml").write_text(build_rss(), encoding="utf-8")
+    print("wrote rss.xml")
     for kind in ("privacy", "terms"):
         (ROOT / (kind + ".html")).write_text(policy_page(kind), encoding="utf-8")
         print("wrote", kind + ".html")

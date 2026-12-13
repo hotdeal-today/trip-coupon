@@ -1,7 +1,7 @@
 {
  "site": {
   "base_url": "https://coupon.infotoday.kr",
-  "updated": "2026-12-13",
+  "updated": "2026-12-14",
   "notice": "📢 이 페이지의 제휴 링크를 통해 예약이 이루어지면 소정의 수수료를 제공받습니다. (예약 금액 추가 부담 없음)",
   "pill": "⏳ 2026년 12월 · 공식 쿠폰 정리",
   "hero_img": "images/sapporo.jpg",
@@ -28,7 +28,7 @@
   "trip_deals": "https://kr.trip.com/sale/deals/?locale=ko-KR&curr=KRW&Allianceid=11610089&SID=337726131",
   "trip_winter": "https://kr.trip.com/sale/w/d92k51fffvgmyi1u/2026-winterbranding-hotel.html?locale=ko-KR&transparentBar=1&wkp=1&Allianceid=11610089&SID=337726131",
   "trip_gojapan": "https://kr.trip.com/sale/w/37676/gojapan.html?locale=ko-KR&transparentBar=1&wkp=1&Allianceid=11610089&SID=337726131",
-  "trip_cnlive": "https://kr.trip.com/sale/w/xksncu2otjudwmtq/26winterbrandingcn.html?locale=ko-KR&transparentBar=1&wkp=1&Allianceid=11610089&SID=337726131",
+  "trip_gochina50": "https://kr.trip.com/sale/w/rrvsyh2xkmriebig/flt-free-esim.html?locale=ko-KR&transparentBar=1&wkp=1&Allianceid=11610089&SID=337726131&trip_sub1=&trip_sub3=P22148513",
   "yeogi_openrun_kr": "https://yeogi.onelink.me/SECZ/qmwazf2j"
  },
  "brands": {
@@ -608,19 +608,19 @@
    "cta": "Go 재팬 보기"
   },
   {
-   "badge": "⏰ 12.13 마감",
-   "title": "중화권 특가 라이브 · 항공 최대 12% 쿠폰",
-   "desc": "12.7~12.13. 앱 전용 코드 — 중국국제·트리니티·파라타항공 12%(최대 5만원), 라이브 참여 항공사 10%(3만원)·8%(2만원), 중화권 호텔 10%(최대 3만원), 항공+호텔 10%(최대 7만원). 원화(KRW) 결제.",
-   "exp": "~2026.12.13",
+   "badge": "🇨🇳 GO 차이나",
+   "title": "GO 차이나 · 매주 화·목 항공·호텔 최대 50%",
+   "desc": "매주 화요일 오전 11시 중국 본토행 항공권 50%(최대 10만원)·10%(최대 2만원) 선착순 오픈. 매주 목요일은 중국 여행 쿠폰팩(호텔 5%·3박, 공항픽업 10%·5%, 렌터카 8%, 액티비티 6%)까지 함께 열립니다. 트립닷컴 앱·원화(KRW) 결제 기준.",
+   "exp": "~2027.02.28",
    "group": "official",
    "on_main": true,
    "brand": "trip",
    "cat": "항공·렌터카",
-   "offer": "최대 12%",
-   "offer_note": "12.13 마감",
-   "end_date": "2026-12-13",
-   "url_key": "trip_cnlive",
-   "cta": "라이브 쿠폰 받기"
+   "offer": "최대 50%",
+   "offer_note": "화·목 11시 선착순",
+   "end_date": "2027-02-28",
+   "url_key": "trip_gochina50",
+   "cta": "GO 차이나 혜택 보기"
   },
   {
    "badge": "🚌 일본 버스",

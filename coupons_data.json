@@ -1,7 +1,7 @@
 {
  "site": {
   "base_url": "https://coupon.infotoday.kr",
-  "updated": "2026-12-16",
+  "updated": "2026-12-18",
   "notice": "📢 이 페이지의 제휴 링크를 통해 예약이 이루어지면 소정의 수수료를 제공받습니다. (예약 금액 추가 부담 없음)",
   "pill": "⏳ 2026년 12월 · 공식 쿠폰 정리",
   "hero_img": "images/sapporo.jpg",
@@ -16,6 +16,8 @@
   "klook_home": "https://affiliate.klook.com/redirect?aid=82631&aff_adid=1618273&k_site=https%3A%2F%2Fwww.klook.com%2F",
   "myreal_now": "https://myrealt.rip/1BYn23f",
   "myreal_coupon": "https://myrealt.rip/1BYpf5f",
+  "myreal_newyear": "https://myrealt.rip/1HCWv12",
+  "myreal_earlybird": "https://myrealt.rip/1HCYgad",
   "ha_klook": "https://3ha.in/r/1012277",
   "ha_trip": "https://3ha.in/r/1012275",
   "ha_myreal": "https://3ha.in/r/1012281",
@@ -29,6 +31,7 @@
   "trip_winter": "https://kr.trip.com/sale/w/d92k51fffvgmyi1u/2026-winterbranding-hotel.html?locale=ko-KR&transparentBar=1&wkp=1&Allianceid=11610089&SID=337726131",
   "trip_gojapan": "https://kr.trip.com/sale/w/37676/gojapan.html?locale=ko-KR&transparentBar=1&wkp=1&Allianceid=11610089&SID=337726131",
   "trip_gochina50": "https://kr.trip.com/sale/w/rrvsyh2xkmriebig/flt-free-esim.html?locale=ko-KR&transparentBar=1&wkp=1&Allianceid=11610089&SID=337726131&trip_sub1=&trip_sub3=P22148513",
+  "trip_sydney": "https://kr.trip.com/sale/w/3eu2ezrc2pfahott/tourism-australia-37be14.html?locale=ko-KR&transparentBar=1&wkp=1&Allianceid=11610089&SID=337726131",
   "yeogi_openrun_kr": "https://yeogi.onelink.me/SECZ/qmwazf2j"
  },
  "brands": {
@@ -623,6 +626,21 @@
    "cta": "GO 차이나 혜택 보기"
   },
   {
+   "badge": "🇦🇺 시드니",
+   "title": "꿈꾸던 여행 시드니 · 항공·호텔 최대 50% 쿠폰",
+   "desc": "12.14~2.14 캠페인. 매일 오전 11시(KST) 항공&호텔 50%(최대 10만원)·10%(최대 5만원) 쿠폰이 열립니다. 2027년 8월 31일 출발까지, 호주 뉴사우스웨일스주 항공·호텔 대상. 트립닷컴 앱·원화(KRW) 결제 기준.",
+   "exp": "~2027.02.14",
+   "group": "official",
+   "on_main": true,
+   "brand": "trip",
+   "cat": "전 상품 할인",
+   "offer": "최대 50%",
+   "offer_note": "매일 11시 쿠폰",
+   "end_date": "2027-02-14",
+   "url_key": "trip_sydney",
+   "cta": "시드니 특가 보기"
+  },
+  {
    "badge": "🚌 일본 버스",
    "title": "일본 버스 티켓 5% 할인",
    "desc": "일본 버스 티켓 대상 · 결제창에 붙여넣기",
@@ -727,19 +745,6 @@
    "cta": "복사하고 이동"
   },
   {
-   "badge": "🇨🇳 중국 철도",
-   "title": "중국 철도 10% 할인",
-   "desc": "중국 기차표 상품 10% 할인",
-   "exp": "~2026.12.31",
-   "group": "official",
-   "on_main": true,
-   "brand": "klook",
-   "cat": "항공·렌터카",
-   "code": "10CNRAILDEC",
-   "url_key": "klook_deals",
-   "cta": "복사하고 이동"
-  },
-  {
    "badge": "📱 앱 첫 숙소",
    "title": "앱에서 첫 숙소 예약 5% 할인",
    "desc": "앱에서 첫 숙소 예약 시 5% 할인 · 상시 진행",
@@ -775,6 +780,71 @@
    "brand": "klook",
    "cat": "항공·렌터카",
    "code": "TAKAYAMA2800",
+   "url_key": "klook_deals",
+   "cta": "복사하고 이동"
+  },
+  {
+   "badge": "🎢 간사이 패스",
+   "title": "간사이 즐거움 프리미엄 패스 5% 할인",
+   "desc": "간사이 즐거움 프리미엄 패스(유니버설 스튜디오 재팬 포함) 대상 · 최대 US$3 할인 · 결제창에 코드 입력",
+   "exp": "~2026.12.31",
+   "group": "official",
+   "on_main": true,
+   "brand": "klook",
+   "cat": "투어·입장료",
+   "code": "HFIKSPP5OFF",
+   "url_key": "klook_deals",
+   "cta": "복사하고 이동"
+  },
+  {
+   "badge": "❄️ 광저우",
+   "title": "광저우 스노우 미라클 최대 110위안 할인",
+   "desc": "200위안 이상 45위안 · 500위안 이상 110위안 할인 · 중국 결제 제외 · 계정당 1회",
+   "exp": "~2026.12.31",
+   "group": "official",
+   "on_main": true,
+   "brand": "klook",
+   "cat": "투어·입장료",
+   "code": "SNOWMIRACLE",
+   "url_key": "klook_deals",
+   "cta": "복사하고 이동"
+  },
+  {
+   "badge": "🇲🇴 마카오",
+   "title": "마카오 어트랙션 15% 할인",
+   "desc": "스튜디오 시티 어트랙션·뷔페·워터파크 등 대상 · 최대 MOP$450 · 계정당 1회",
+   "exp": "~2026.12.20",
+   "group": "official",
+   "on_main": false,
+   "brand": "klook",
+   "cat": "투어·입장료",
+   "code": "15MACAUATTS",
+   "url_key": "klook_deals",
+   "cta": "복사하고 이동"
+  },
+  {
+   "badge": "🇸🇬 USS 30%",
+   "title": "유니버설 스튜디오 싱가포르 30% 할인",
+   "desc": "BTS THE CITY ARIRANG 싱가포르 나이트 아웃 + 다용도 컵 패키지 대상 · 계정당 1회",
+   "exp": "~2026.12.21",
+   "group": "official",
+   "on_main": false,
+   "brand": "klook",
+   "cat": "투어·입장료",
+   "code": "USSBTS30",
+   "url_key": "klook_deals",
+   "cta": "복사하고 이동"
+  },
+  {
+   "badge": "🇸🇬 USS 1+1",
+   "title": "유니버설 스튜디오 싱가포르 티켓 1+1",
+   "desc": "BTS THE CITY ARIRANG 싱가포르 나이트 아웃 + 다회용 컵 패키지 대상 · 계정당 1회",
+   "exp": "~2026.12.21",
+   "group": "official",
+   "on_main": false,
+   "brand": "klook",
+   "cat": "투어·입장료",
+   "code": "USSBTSB1G1",
    "url_key": "klook_deals",
    "cta": "복사하고 이동"
   },
@@ -822,6 +892,36 @@
    "cta": "결제혜택 보기"
   },
   {
+   "badge": "🎁 새해 2027",
+   "title": "새해 여행 복 터졌다 · 국내 숙소 최대 8만원 할인",
+   "desc": "12.15~12.23 새해 해돋이·온천 호캉스 기획전. 복주머니 랜덤 뽑기(최대 5만원 쿠폰)와 3만·5만·10만원 쿠폰을 내려받을 수 있습니다.",
+   "offer": "최대 8만원",
+   "offer_note": "12.23 마감",
+   "exp": "~2026.12.23",
+   "group": "official",
+   "on_main": true,
+   "brand": "myrealtrip",
+   "cat": "숙소",
+   "end_date": "2026-12-23",
+   "url_key": "myreal_newyear",
+   "cta": "새해 특가 보기"
+  },
+  {
+   "badge": "🐦 얼리버드",
+   "title": "국내숙소 얼리버드 오픈런 · 1·2월 최대 20% 할인",
+   "desc": "1·2월 국내 숙소 미리 예약 기획전. 금요일부터 일요일까지 3일간(12.18~12.20) 얼리버드 쿠폰팩(최대 20%)이 열립니다.",
+   "offer": "최대 20%",
+   "offer_note": "12.20 마감",
+   "exp": "~2026.12.20",
+   "group": "official",
+   "on_main": true,
+   "brand": "myrealtrip",
+   "cat": "숙소",
+   "end_date": "2026-12-20",
+   "url_key": "myreal_earlybird",
+   "cta": "얼리버드 보기"
+  },
+  {
    "badge": "⏰ 오픈런",
    "title": "국내여행 오픈런 타임 특가",
    "desc": "매일 열리는 국내 숙소 선착순 타임 특가입니다.",
@@ -845,10 +945,10 @@
    "desc": "아고다 공식 혜택 페이지에서 쿠폰을 받고 결제하면 자동 적용됩니다. 전 세계 숙소 대상.",
    "offer": "최대 ₩40,000",
    "offer_note": "쿠폰 적용 후 결제",
-   "exp": "~2026.12.19",
+   "exp": "~2026.12.21",
    "url_key": "agoda_deals",
    "cta": "쿠폰 적용하기",
-   "end_date": "2026-12-19"
+   "end_date": "2026-12-21"
   },
   {
    "brand": "agoda",
@@ -860,10 +960,10 @@
    "desc": "최소 결제 ₩138,200 이상. 4박 이상 장기 투숙이나 고가 호텔 예약에 유리합니다.",
    "offer": "최대 ₩60,000",
    "offer_note": "최소 결제 ₩138,200",
-   "exp": "~2026.12.19",
+   "exp": "~2026.12.21",
    "url_key": "agoda_deals",
    "cta": "쿠폰 적용하기",
-   "end_date": "2026-12-19"
+   "end_date": "2026-12-21"
   },
   {
    "brand": "agoda",

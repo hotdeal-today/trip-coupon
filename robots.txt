@@ -1,3 +1,2 @@
 User-agent: *
-Allow: /
-Sitemap: https://coupon.infotoday.kr/sitemap.xml
+Disallow: /
